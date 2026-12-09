@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1769aa">
+  <title>Office Unit Tracking</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:22px}h3{margin:0 0 10px;font-size:17px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:10px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:700;margin-top:10px}button:disabled{opacity:.45}.green{background:#16804a}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.choice{padding:18px;text-align:left;display:flex;align-items:center;gap:12px;min-height:78px}.choice span{display:block}.choice small{display:block;font-weight:400;opacity:.85;margin-top:4px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#f1f3f5;padding:11px 5px;border-radius:10px;text-align:center}.num{font-size:22px;font-weight:750}.small{font-size:11px;color:#667085}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}.hidden{display:none!important}label{display:block;font-weight:700;margin:12px 0 6px}#badgeQr{display:flex;justify-content:center;align-items:center;min-height:180px;padding:12px;background:#fff}#badgeQr img,#badgeQr canvas{max-width:100%;height:auto}details summary{font-weight:700;cursor:pointer;padding:4px 0}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h2>Office Unit Tracking</h2><p class="muted">Self-service card borrowing &amp; return</p>
+    <div class="stats"><div class="stat"><div class="num" id="totalUnits">—</div><div class="small">UNIT TYPES</div></div><div class="stat"><div class="num" id="totalCards">—</div><div class="small">TOTAL CARDS</div></div><div class="stat"><div class="num" id="availableCards">—</div><div class="small">AVAILABLE</div></div></div>
+  </div>
+  <div class="card" id="methodCard">
+    <h3>How would you like to continue?</h3>
+    <button class="choice" onclick="chooseMethod('CLEANER')"><span style="font-size:26px">📷</span><span><b>CLEANER – SCAN QR</b><small>Scan personal cleaner badge, then scan the unit QR.</small></span></button>
+    <button class="choice secondary" onclick="chooseMethod('OFFICE')"><span style="font-size:26px">👤</span><span><b>OFFICE STAFF – SELECT NAME</b><small>Select your name, then scan the unit QR.</small></span></button>
+  </div>
+  <div class="card hidden" id="transactionCard">
+    <button class="outline" onclick="backToMethods()">← CHANGE USER TYPE</button>
+    <h3 style="margin-top:16px">1. Select transaction</h3>
+    <div class="actions"><button id="borrowMode" onclick="setAction('BORROW')">BORROW</button><button id="returnMode" class="green" onclick="setAction('RETURN')">RETURN</button></div>
+    <div id="actionStatus" class="status">Selected action: BORROW</div>
+    <div id="officePicker" class="hidden"><h3 style="margin-top:18px">2. Select your name</h3><label for="officeStaff">Office staff name</label><select id="officeStaff"><option value="">Loading names…</option></select><p class="muted">You can change your name at any time.</p></div>
+    <h3 style="margin-top:18px" id="scanHeading">2. Scan cleaner badge, then unit QR</h3>
+    <p class="muted" id="scanInstructions">Scan the cleaner's personal QR badge first, then the QR code attached to the unit/card.</p>
+    <button id="startScanBtn" onclick="startScanner()">START CAMERA SCANNER</button><button id="stopScanBtn" class="secondary hidden" onclick="stopScanner()">STOP SCANNER</button>
+    <div id="reader" class="hidden"></div><div id="scanStatus" class="status">Loading system…</div><div id="scanIdentity" class="status">Borrower: not selected<br>Unit: not scanned</div>
+    <button class="secondary" onclick="resetTransaction()">RESET CURRENT TRANSACTION</button>
+  </div>
+  <div class="card" id="manualCard">
+    <h3>Manual backup transaction</h3><p class="muted">Use this if the camera is unavailable or a QR code is damaged.</p>
+    <label for="manualStaff">Staff name</label><select id="manualStaff"><option value="">Loading names…</option></select>
+    <label for="manualUnit">Unit / card</label><select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
+    <div id="unitInfo" class="status">Select a unit to view quantities.</div>
+    <div class="actions"><button onclick="manualSend('BORROW')">BORROW</button><button class="green" onclick="manualSend('RETURN')">RETURN</button></div><div id="manualResult" class="status hidden"></div>
+  </div>
+  <div class="card">
+    <details><summary>Generate cleaner personal QR badges</summary><p class="muted">Generate each cleaner's unique staff badge. Office staff do not need personal QR badges.</p><label for="badgeStaff">Cleaner name</label><select id="badgeStaff"><option value="">Loading names…</option></select><button class="outline" onclick="generateBadge()">GENERATE STAFF QR</button>
+      <div id="badgeCard" class="hidden" style="text-align:center;margin-top:14px;padding:14px;border:1px solid #e1e5ea;border-radius:12px"><div style="font-size:18px;font-weight:700" id="badgeName"></div><div id="badgeQr"></div><div class="muted">OFFICE KEY MANAGEMENT · STAFF ID</div><button class="secondary" onclick="window.print()">PRINT BADGE</button></div>
+    </details><button class="secondary" onclick="loadData()">REFRESH STATUS</button><p class="muted">Each transaction borrows or returns one physical copy and records its staff name and timestamp.</p>
+  </div>
+  <footer>Office Unit Tracking</footer>
+</div>
+<script>
+// IMPORTANT: replace this with your deployed Apps Script Web App URL ending in /exec.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wuSeVrOpClGgbCrFHkqMpLSF5xN95aWWsDcMuDDk8ldqm50Q/exec';
+const PRESELECTED_UNIT = new URLSearchParams(location.search).get('key') || '';
+let appData=null, selectedAction='BORROW', userMethod='', scanner=null, scannerRunning=false, scanStep='STAFF', scannedStaff='', scanBusy=false, lastDecodedText='';
+let lastOfficeStaff='';
+
+function apiCall(params){
+  return new Promise((resolve,reject)=>{
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}
+    const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+    const script=document.createElement('script'); const timer=setTimeout(()=>finish(new Error('The server did not respond. Check deployment access and internet connection.')),20000);
+    function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}
+    window[cb]=(data)=>finish(null,data);script.onerror=()=>finish(new Error('Could not connect to Apps Script API. Check the Web App URL and deployment permissions.'));
+    const u=new URL(API_URL);Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));script.src=u.toString();document.head.appendChild(script);
+  });
+}
+function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;document.getElementById('totalUnits').textContent=appData.summary.total;document.getElementById('totalCards').textContent=appData.summary.totalCards;document.getElementById('availableCards').textContent=appData.summary.availableCards;
+  ['manualStaff','badgeStaff','officeStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});
+  const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;
+  showStatus('System connected. Ready to scan.',true);
+ }).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
+function chooseMethod(method){userMethod=method;document.getElementById('methodCard').classList.add('hidden');document.getElementById('transactionCard').classList.remove('hidden');document.getElementById('officePicker').classList.toggle('hidden',method!=='OFFICE');document.getElementById('scanHeading').textContent=method==='CLEANER'?'2. Scan cleaner badge, then unit QR':'3. Scan unit QR code';document.getElementById('scanInstructions').textContent=method==='CLEANER'?'Scan the cleaner personal QR badge first, then the unit QR.':'Select your name above, then scan the unit QR code. No personal staff badge is needed.';resetTransaction();}
+async function backToMethods(){await stopScanner();userMethod='';document.getElementById('transactionCard').classList.add('hidden');document.getElementById('methodCard').classList.remove('hidden');resetTransaction();}
+function setAction(a){selectedAction=a;document.getElementById('borrowMode').classList.toggle('selected',a==='BORROW');document.getElementById('returnMode').classList.toggle('selected',a==='RETURN');document.getElementById('actionStatus').textContent='Selected action: '+a;resetScanSequence();}
+function showStatus(m,ok){const e=document.getElementById('scanStatus');e.textContent=m;e.className='status '+(ok?'good':'bad');}
+function showManualResult(m,ok){const e=document.getElementById('manualResult');e.textContent=m;e.className='status '+(ok?'good':'bad');}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showUnitInfo(){const id=document.getElementById('manualUnit').value,x=appData&&appData.keys.find(k=>k.keyId===id),el=document.getElementById('unitInfo');el.textContent=x?'Total: '+x.totalCards+' | Borrowed: '+x.borrowedCards+' | Available: '+x.availableCards+(x.borrower?' | Borrowed by: '+x.borrower:''):'Select a unit to view quantities.';}
+async function startScanner(){if(scannerRunning)return;if(typeof Html5Qrcode==='undefined'){showStatus('QR scanner library could not load. Check your internet connection and reload.',false);return;}if(userMethod==='OFFICE'&&!document.getElementById('officeStaff').value){showStatus('Please select your name before scanning.',false);return;}try{document.getElementById('reader').classList.remove('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.remove('hidden');if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});scannerRunning=true;showStatus(userMethod==='CLEANER'?'Camera ready. Scan cleaner personal QR first.':'Camera ready. Scan the unit/card QR.',true);}catch(err){document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');showStatus('Could not start camera: '+err+'. Open this GitHub Pages URL directly in Safari or Chrome and allow camera access.',false);}}
+async function stopScanner(){if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
+function parseStaffQr(t){const m=String(t||'').trim().match(/^STAFF\|([A-Z0-9_-]+)$/i);return m?m[1].toUpperCase():'';}
+function parseUnitQr(t){const v=String(t||'').trim();if(/^STAFF\|/i.test(v))return '';try{const u=new URL(v),k=u.searchParams.get('key');if(k)return k.trim().toUpperCase();}catch(e){}const m=v.match(/^(?:UNIT\|)?([A-Z0-9]+(?:-[A-Z0-9]+)*)$/i);return m?m[1].toUpperCase():'';}
+function handleDecodedQr(txt){if(scanBusy||String(txt).trim()===lastDecodedText)return;lastDecodedText=String(txt).trim();scanBusy=true;
+ if(userMethod==='CLEANER'&&scanStep==='STAFF'){const staff=parseStaffQr(txt);if(!staff||!appData||!appData.staff.includes(staff)){showStatus('Invalid cleaner badge. Scan a badge generated by this system.',false);scanBusy=false;lastDecodedText='';return;}scannedStaff=staff;scanStep='UNIT';updateIdentity();showStatus('Cleaner identified: '+staff+'. Now scan the unit QR.',true);scanBusy=false;lastDecodedText='';return;}
+ const staff=userMethod==='CLEANER'?scannedStaff:document.getElementById('officeStaff').value;if(!staff){showStatus('Please identify the borrower first.',false);scanBusy=false;lastDecodedText='';return;}const keyId=parseUnitQr(txt);if(!keyId||!appData||!appData.keys.some(k=>k.keyId===keyId)){showStatus('Unit QR not recognised. Scan a valid unit QR or existing ?key= QR link.',false);scanBusy=false;lastDecodedText='';return;}
+ showStatus('Processing '+selectedAction+' for '+staff+'…',true);apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:selectedAction}).then(r=>{showStatus(r.message||'Transaction processed.',!!r.ok);if(navigator.vibrate)navigator.vibrate(100);scannedStaff='';scanStep='STAFF';lastDecodedText='';if(userMethod==='OFFICE'){lastOfficeStaff=staff;document.getElementById('officeStaff').value=staff;}updateIdentity();loadData();}).catch(e=>{showStatus('Transaction failed: '+e.message,false);scannedStaff='';scanStep='STAFF';lastDecodedText='';updateIdentity();}).finally(()=>{scanBusy=false;});}
+function updateIdentity(){const who=userMethod==='OFFICE'?(document.getElementById('officeStaff').value||'not selected'):(scannedStaff||'not scanned');document.getElementById('scanIdentity').innerHTML='Borrower: <b>'+escapeHtml(who)+'</b><br>Next scan: '+(userMethod==='CLEANER'&&scanStep==='STAFF'?'Cleaner badge':'Unit/card QR');}
+function resetScanSequence(){scannedStaff='';scanStep='STAFF';lastDecodedText='';updateIdentity();showStatus('Selected action: '+selectedAction+'. '+(userMethod==='CLEANER'?'Scan cleaner badge first.':'Select your name, then scan unit QR.'),true);}
+function resetTransaction(){scannedStaff='';scanStep='STAFF';scanBusy=false;lastDecodedText='';updateIdentity();showStatus('Ready for '+selectedAction+'. '+(userMethod==='CLEANER'?'Scan cleaner badge first.':'Select your name, then scan unit QR.'),true);}
+function manualSend(a){const staff=document.getElementById('manualStaff').value,keyId=document.getElementById('manualUnit').value;if(!staff||!keyId){showManualResult('Please select staff and unit.',false);return;}apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:a}).then(r=>{showManualResult(r.message,!!r.ok);loadData();}).catch(e=>showManualResult(e.message,false));}
+function generateBadge(){const staff=document.getElementById('badgeStaff').value;if(!staff){alert('Please select a cleaner.');return;}if(typeof QRCode==='undefined'){alert('QR generator did not load. Check internet connection.');return;}document.getElementById('badgeName').textContent=staff;const target=document.getElementById('badgeQr');target.innerHTML='';new QRCode(target,{text:'STAFF|'+staff,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});document.getElementById('badgeCard').classList.remove('hidden');}
+window.addEventListener('beforeunload',()=>{if(scanner&&scannerRunning)scanner.stop();});
+loadData();
+</script>
+</body></html>
