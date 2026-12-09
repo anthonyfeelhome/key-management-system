@@ -77,6 +77,15 @@
     <button onclick="closeCleanerModal()">CONTINUE TO UNIT SCAN</button>
   </div>
 </div>
+
+<div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal">
+    <div id="resultIcon" class="modal-icon">✅</div>
+    <h3 id="resultTitle">Transaction successful</h3>
+    <div id="resultMessage" class="modal-instruction"></div>
+    <button onclick="closeResultModal()">OK</button>
+  </div>
+</div>
 <script>
 // Replace with your deployed Apps Script Web App URL ending in /exec.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wuSeVrOpClGgbCrFHkqMpLSF5xN95aWWsDcMuDDk8ldqm50Q/exec';
@@ -90,17 +99,87 @@ function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE
 function showStatus(m,ok){const e=document.getElementById('scanStatus');e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showManualResult(m,ok){const e=document.getElementById('manualResult');e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showUnitInfo(){const id=document.getElementById('manualUnit').value,x=appData&&appData.keys.find(k=>k.keyId===id),el=document.getElementById('unitInfo');el.textContent=x?'Total: '+x.totalCards+' | Borrowed: '+x.borrowedCards+' | Available: '+x.availableCards+(x.borrower?' | Borrowed by: '+x.borrower:''):'Select a unit to view quantities.';}
-async function startScanner(){if(scannerRunning)return;if(typeof Html5Qrcode==='undefined'){showStatus('QR scanner library could not load. Check your internet connection and reload.',false);return;}if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Please select your name before scanning.',false);return;}try{document.getElementById('reader').classList.remove('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.remove('hidden');if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});scannerRunning=true;showStatus(officeMode?'Camera ready. Scan the unit/card QR.':'Camera ready. Scan cleaner personal QR first.',true);}catch(err){document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');showStatus('Could not start camera: '+err+'. Open the GitHub Pages URL directly in Safari or Chrome and allow camera access.',false);}}
+async function startScanner(){if(scannerRunning)return;if(typeof Html5Qrcode==='undefined'){showStatus('QR scanner library could not load. Check your internet connection and reload.',false);return;}if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Please select your name before scanning.',false);return;}try{document.getElementById('reader').classList.remove('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.remove('hidden');if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});scannerRunning=true;showStatus(officeMode?'Camera ready. Scan the unit/card QR.':(scanStep==='UNIT'&&scannedStaff?'Cleaner '+scannedStaff+' identified. Scan the next unit QR.':'Camera ready. Scan cleaner personal QR first.'),true);}catch(err){document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');showStatus('Could not start camera: '+err+'. Open the GitHub Pages URL directly in Safari or Chrome and allow camera access.',false);}}
 async function stopScanner(){if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
 function parseStaffQr(t){const m=String(t||'').trim().match(/^STAFF\|([A-Z0-9_-]+)$/i);return m?m[1].toUpperCase():'';}
 function normalizeUnitId(value){return String(value??'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/[\u2010-\u2015\u2212\uFE63\uFF0D]/g,'-').replace(/\s+/g,'').toUpperCase();}
 function parseUnitQr(t){const v=String(t||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();if(/^STAFF\|/i.test(v))return '';try{const u=new URL(v),k=u.searchParams.get('key');if(k)return normalizeUnitId(k);}catch(e){}const raw=v.replace(/^UNIT\|/i,'');const id=normalizeUnitId(raw);return /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(id)?id:'';}
 function findUnitById(id){if(!appData||!Array.isArray(appData.keys))return null;const wanted=normalizeUnitId(id);return appData.keys.find(k=>normalizeUnitId(k.keyId)===wanted)||null;}
-function handleDecodedQr(txt){if(scanBusy||String(txt).trim()===lastDecodedText)return;lastDecodedText=String(txt).trim();scanBusy=true;if(!officeMode&&scanStep==='STAFF'){const staff=parseStaffQr(txt);if(!staff||!appData||!appData.staff.includes(staff)){showStatus('Unrecognised cleaner badge. Please scan the correct personal QR.',false);scanBusy=false;lastDecodedText='';return;}scannedStaff=staff;scanStep='UNIT';updateIdentity();showStatus('Cleaner identified: '+staff+'. Scan the unit number QR.',true);if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}document.getElementById('modalStaffName').textContent=staff;document.getElementById('cleanerModal').classList.remove('hidden');scanBusy=false;lastDecodedText='';return;}
-const staff=officeMode?document.getElementById('officeStaff').value:scannedStaff;if(!staff){showStatus('Please identify the borrower first.',false);scanBusy=false;lastDecodedText='';return;}const keyId=parseUnitQr(txt);const matchedUnit=keyId?findUnitById(keyId):null;if(!keyId||!matchedUnit){const available=appData&&Array.isArray(appData.keys)?appData.keys.length:0;showStatus('Unit QR not recognised. Scanned: ['+String(txt).trim()+'] → ['+(keyId||'invalid format')+']. Loaded units: '+available+'. Check that this exact Unit ID is included in the API data.',false);scanBusy=false;lastDecodedText='';return;}showStatus('Processing '+selectedAction+' for '+staff+'…',true);apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:selectedAction}).then(r=>{showStatus(r.message||'Transaction processed.',!!r.ok);if(navigator.vibrate)navigator.vibrate(100);if(officeMode){lastOfficeStaff=staff;document.getElementById('officeStaff').value=staff;}scannedStaff='';scanStep='STAFF';lastDecodedText='';updateIdentity();loadData();}).catch(e=>{showStatus('Transaction failed: '+e.message,false);scannedStaff='';scanStep='STAFF';lastDecodedText='';updateIdentity();}).finally(()=>{scanBusy=false;});}
-function closeCleanerModal(){document.getElementById('cleanerModal').classList.add('hidden');if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}showStatus('Cleaner: '+scannedStaff+' identified. Now scan the unit number QR.',true);}
+function showResultModal(ok,title,message){
+  document.getElementById('resultIcon').textContent=ok?'✅':'❌';
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultMessage').textContent=message;
+  document.getElementById('resultModal').classList.remove('hidden');
+}
+async function finishUnitScan(ok,title,message){
+  // Stop the camera after every unit scan attempt, whether successful or not.
+  await stopScanner();
+  lastDecodedText='';
+  scanBusy=false;
+  showStatus(message,ok);
+  showResultModal(ok,title,message);
+}
+function handleDecodedQr(txt){
+  if(scanBusy||String(txt).trim()===lastDecodedText)return;
+  lastDecodedText=String(txt).trim();
+  scanBusy=true;
+  // Cleaner identification: retain the cleaner and move to unit scanning.
+  if(!officeMode&&scanStep==='STAFF'){
+    const staff=parseStaffQr(txt);
+    if(!staff||!appData||!appData.staff.includes(staff)){
+      showStatus('Unrecognised cleaner badge. Please scan the correct personal QR.',false);
+      scanBusy=false;lastDecodedText='';return;
+    }
+    scannedStaff=staff;scanStep='UNIT';updateIdentity();
+    if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}
+    document.getElementById('modalStaffName').textContent=staff;
+    document.getElementById('cleanerModal').classList.remove('hidden');
+    scanBusy=false;lastDecodedText='';return;
+  }
+  const staff=officeMode?document.getElementById('officeStaff').value:scannedStaff;
+  if(!staff){
+    finishUnitScan(false,'Transaction failed','Please identify the borrower first.').catch(()=>{});return;
+  }
+  const keyId=parseUnitQr(txt);
+  const matchedUnit=keyId?findUnitById(keyId):null;
+  if(!keyId||!matchedUnit){
+    const available=appData&&Array.isArray(appData.keys)?appData.keys.length:0;
+    finishUnitScan(false,'Unit QR not recognised','Scanned: '+String(txt).trim()+'; parsed ID: '+(keyId||'invalid format')+'. Loaded units: '+available+'. Check the QR content and Unit ID in Key Status.').catch(()=>{});
+    return;
+  }
+  showStatus('Processing '+selectedAction+' for '+staff+'…',true);
+  apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:selectedAction})
+    .then(async r=>{
+      const ok=!!r.ok;
+      if(navigator.vibrate)navigator.vibrate(ok?100:[100,60,100]);
+      if(officeMode){lastOfficeStaff=staff;document.getElementById('officeStaff').value=staff;}
+      // Keep the cleaner selected so their next scan can be another unit QR.
+      if(!officeMode){scannedStaff=staff;scanStep='UNIT';}
+      updateIdentity();
+      await loadData();
+      await finishUnitScan(ok,ok?'Transaction successful':'Transaction failed',r.message|| (ok?'Transaction completed.':'The transaction was rejected.'));
+    })
+    .catch(async e=>{
+      if(!officeMode){scannedStaff=staff;scanStep='UNIT';}
+      updateIdentity();
+      await finishUnitScan(false,'Transaction failed',e.message||'Unable to contact the server.');
+    });
+}
+function closeCleanerModal(){
+  document.getElementById('cleanerModal').classList.add('hidden');
+  // Resume the same camera session so the cleaner can immediately scan a unit.
+  if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}
+  showStatus('Cleaner: '+scannedStaff+' identified. Now scan a unit QR.',true);
+}
+function closeResultModal(){
+  document.getElementById('resultModal').classList.add('hidden');
+  // Camera has already been stopped. Keep cleaner identity for multiple cards.
+  if(!officeMode&&scannedStaff){scanStep='UNIT';}
+  updateIdentity();
+  showStatus((officeMode?'Office staff: '+(document.getElementById('officeStaff').value||'not selected'):('Cleaner: '+(scannedStaff||'not identified')))+'. Press START CAMERA to scan '+(officeMode||scannedStaff?'the next unit QR.':'a cleaner personal QR.'),true);
+}
 function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not selected'):(scannedStaff||'not identified');document.getElementById('scanIdentity').innerHTML='Borrower: <b>'+who+'</b><br>Next: '+(!officeMode&&scanStep==='STAFF'?'cleaner QR badge':'unit/card QR');}
-function resetTransaction(){scannedStaff='';scanStep='STAFF';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');updateIdentity();showStatus('Ready for '+selectedAction+'. '+(officeMode?'Select your name, then scan unit QR.':'Scan cleaner personal QR badge first.'),true);if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}}
+function resetTransaction(){stopScanner();scannedStaff='';scanStep='STAFF';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready for '+selectedAction+'. '+(officeMode?'Select your name, then scan unit QR.':'Scan cleaner personal QR badge first.'),true);}
 function manualSend(a){const staff=document.getElementById('manualStaff').value,keyId=document.getElementById('manualUnit').value;if(!staff||!keyId){showManualResult('Please select borrower and unit.',false);return;}apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:a}).then(r=>{showManualResult(r.message,!!r.ok);loadData();}).catch(e=>showManualResult(e.message,false));}
 function generateBadge(){const staff=document.getElementById('badgeStaff').value;if(!staff){alert('Please select a cleaner.');return;}if(typeof QRCode==='undefined'){alert('QR generator library could not load. Check your internet connection.');return;}document.getElementById('badgeName').textContent=staff;const target=document.getElementById('badgeQr');target.innerHTML='';new QRCode(target,{text:'STAFF|'+staff,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});document.getElementById('badgeCard').classList.remove('hidden');}
 window.addEventListener('beforeunload',()=>{if(scanner&&scannerRunning)scanner.stop();});
