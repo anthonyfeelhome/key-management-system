@@ -7,7 +7,7 @@
   <title>Key Management System</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:25px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.office-btn{font-size:14px;padding:11px 14px;width:auto;min-width:155px;background:#606975;margin-top:16px}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:700;cursor:pointer;padding:4px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:23px;font-weight:800;margin:10px 0}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.small-note{font-size:12px;color:#667085;margin-top:10px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
+    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:25px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.mode-link{display:inline-block;width:auto;margin:14px 0 0;padding:4px 0;background:transparent;color:#667085;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;box-shadow:none}.mode-link:active{color:#1769aa}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:600;font-size:13px;color:#667085;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:before{content:'＋ ';text-decoration:none;display:inline-block}details[open] summary:before{content:'－ '}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:23px;font-weight:800;margin:10px 0}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.small-note{font-size:12px;color:#667085;margin-top:10px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
   </style>
 </head>
 <body>
@@ -18,7 +18,7 @@
       <button id="borrowMode" class="action-btn active" onclick="setAction('BORROW')">BORROW</button>
       <button id="returnMode" class="action-btn inactive" onclick="setAction('RETURN')">RETURN</button>
     </div>
-    <button class="office-btn" onclick="toggleOfficeMode()">👤 Office staff</button>
+    <button class="mode-link" onclick="toggleOfficeMode()">Office staff mode</button>
     <div id="officePicker" class="hidden">
       <label for="officeStaff">Select your name</label>
       <select id="officeStaff"><option value="">Loading names…</option></select>
@@ -38,13 +38,15 @@
 
 
   <div class="card" id="manualCard">
-    <h3>Manual backup</h3>
-    <p class="muted">Use this if the camera is unavailable or a QR code is damaged.</p>
-    <label for="manualStaff">Borrower</label><select id="manualStaff"><option value="">Loading names…</option></select>
-    <label for="manualUnit">Unit / card</label><select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
-    <div id="unitInfo" class="status">Select a unit to view quantities.</div>
-    <div class="actions"><button onclick="manualSend('BORROW')">BORROW 1</button><button class="secondary" onclick="manualSend('RETURN')">RETURN 1</button></div>
-    <div id="manualResult" class="status hidden"></div>
+    <details>
+      <summary>Manual backup</summary>
+      <p class="muted">Use this if the camera is unavailable or a QR code is damaged.</p>
+      <label for="manualStaff">Borrower</label><select id="manualStaff"><option value="">Loading names…</option></select>
+      <label for="manualUnit">Unit / card</label><select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
+      <div id="unitInfo" class="status">Select a unit to view quantities.</div>
+      <div class="actions"><button onclick="manualSend('BORROW')">BORROW 1</button><button class="secondary" onclick="manualSend('RETURN')">RETURN 1</button></div>
+      <div id="manualResult" class="status hidden"></div>
+    </details>
   </div>
   <footer>Key Management System</footer>
 </div>
@@ -74,19 +76,44 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wu
 const PRESELECTED_UNIT = new URLSearchParams(location.search).get('key') || '';
 let appData=null, selectedAction='BORROW', userMethod='CLEANER', scanner=null, scannerRunning=false, scanStep='STAFF', scannedStaff='', scanBusy=false, lastDecodedText='', lastOfficeStaff='';
 let officeMode=false;
+// iPhone/Safari requires audio to be unlocked by a user gesture.
 let soundContext=null;
+function unlockSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    if(!soundContext)soundContext=new AudioCtx();
+    if(soundContext.state==='suspended')soundContext.resume().catch(()=>{});
+  }catch(e){}
+}
+function playTransactionSound(success){
+  try{
+    unlockSound();
+    if(!soundContext)return;
+    const now=soundContext.currentTime;
+    const notes=success?[{f:660,t:0,d:.13},{f:880,t:.16,d:.18}]:[{f:330,t:0,d:.18},{f:220,t:.22,d:.22}];
+    notes.forEach(n=>{
+      const osc=soundContext.createOscillator();
+      const gain=soundContext.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(n.f,now+n.t);
+      gain.gain.setValueAtTime(.0001,now+n.t);
+      gain.gain.exponentialRampToValueAtTime(.22,now+n.t+.015);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+n.t+n.d);
+      osc.connect(gain);gain.connect(soundContext.destination);
+      osc.start(now+n.t);osc.stop(now+n.t+n.d+.02);
+    });
+  }catch(e){}
+}
 function apiCall(params){return new Promise((resolve,reject)=>{if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);const script=document.createElement('script');const timer=setTimeout(()=>finish(new Error('The server did not respond. Check deployment access and internet connection.')),20000);function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}window[cb]=(data)=>finish(null,data);script.onerror=()=>finish(new Error('Could not connect to Apps Script API. Check the Web App URL and deployment permissions.'));const u=new URL(API_URL);Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));script.src=u.toString();document.head.appendChild(script);});}
 function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
 function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction();}
-function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE':'CLEANER';document.getElementById('officePicker').classList.toggle('hidden',!officeMode);document.querySelector('.office-btn').textContent=officeMode?'↩ Cleaner scan mode':'👤 Office staff';resetTransaction();}
+function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE':'CLEANER';document.getElementById('officePicker').classList.toggle('hidden',!officeMode);document.querySelector('.mode-link').textContent=officeMode?'Switch to cleaner scan mode':'Office staff mode';resetTransaction();}
 function showStatus(m,ok){const e=document.getElementById('scanStatus');e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showManualResult(m,ok){const e=document.getElementById('manualResult');e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showUnitInfo(){const id=document.getElementById('manualUnit').value,x=appData&&appData.keys.find(k=>k.keyId===id),el=document.getElementById('unitInfo');el.textContent=x?'Total: '+x.totalCards+' | Borrowed: '+x.borrowedCards+' | Available: '+x.availableCards+(x.borrower?' | Borrowed by: '+x.borrower:''):'Select a unit to view quantities.';}
-async function startScanner(){if(scannerRunning)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){soundContext=soundContext||new Ctx();if(soundContext.state==='suspended')await soundContext.resume();}}catch(e){}if(typeof Html5Qrcode==='undefined'){showStatus('Scanner unavailable. Check internet connection.',false);return;}if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Select your name first.',false);return;}try{const reader=document.getElementById('reader');reader.classList.remove('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.remove('hidden');reader.style.scrollMarginTop='12px';reader.scrollIntoView({behavior:'smooth',block:'start'});if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});scannerRunning=true;showStatus('Scanning',true);}catch(err){document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');showStatus('Camera error: '+err,false);}}
+async function startScanner(){unlockSound();if(scannerRunning)return;if(typeof Html5Qrcode==='undefined'){showStatus('Scanner unavailable. Check internet connection.',false);return;}if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Select your name first.',false);return;}try{const reader=document.getElementById('reader');reader.classList.remove('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.remove('hidden');reader.style.scrollMarginTop='12px';reader.scrollIntoView({behavior:'smooth',block:'start'});if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});scannerRunning=true;showStatus('Scanning',true);}catch(err){document.getElementById('reader').classList.add('hidden');document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');showStatus('Camera error: '+err,false);}}
 async function stopScanner(){if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}document.getElementById('reader').classList.add('hidden');document.getElementById('reader').innerHTML='';document.getElementById('startScanBtn').classList.remove('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
 async function stopCameraShowProcessing(){const reader=document.getElementById('reader');reader.classList.remove('hidden');if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}reader.innerHTML='<div class="processing-overlay"><div class="spinner"></div><div>Processing…</div></div>';document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
-function playResultSound(ok){try{const ctx=soundContext;if(!ctx)return;const now=ctx.currentTime;const tones=ok?[{f:880,t:0,d:.13},{f:1175,t:.15,d:.18}]:[{f:220,t:0,d:.22},{f:165,t:.24,d:.28}];tones.forEach(x=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=x.f;g.gain.setValueAtTime(.0001,now+x.t);g.gain.exponentialRampToValueAtTime(.22,now+x.t+.015);g.gain.exponentialRampToValueAtTime(.0001,now+x.t+x.d);o.connect(g);g.connect(ctx.destination);o.start(now+x.t);o.stop(now+x.t+x.d+.02);});}catch(e){}}
-
 function parseStaffQr(t){const m=String(t||'').trim().match(/^STAFF\|([A-Z0-9_-]+)$/i);return m?m[1].toUpperCase():'';}
 function normalizeUnitId(value){return String(value??'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/[\u2010-\u2015\u2212\uFE63\uFF0D]/g,'-').replace(/\s+/g,'').toUpperCase();}
 function parseUnitQr(t){const v=String(t||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();if(/^STAFF\|/i.test(v))return '';try{const u=new URL(v),k=u.searchParams.get('key');if(k)return normalizeUnitId(k);}catch(e){}const raw=v.replace(/^UNIT\|/i,'');const id=normalizeUnitId(raw);return /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(id)?id:'';}
@@ -98,8 +125,9 @@ function showResultModal(ok,title,message){
   document.getElementById('resultModal').classList.remove('hidden');
 }
 async function finishUnitScan(ok,title,message){
+  // Play an immediate result tone after every unit scan attempt.
+  playTransactionSound(ok);
   // Stop the camera after every unit scan attempt, whether successful or not.
-  playResultSound(ok);
   lastDecodedText='';
   scanBusy=false;
   showStatus(message,ok);
@@ -165,7 +193,7 @@ function closeResultModal(){
   // Camera has already been stopped. Keep cleaner identity for multiple cards.
   if(!officeMode&&scannedStaff){scanStep='UNIT';}
   updateIdentity();
-  showStatus((officeMode?'Office staff: '+(document.getElementById('officeStaff').value||'not selected'):('Cleaner: '+(scannedStaff||'not identified')))+'. Press START CAMERA to scan '+(officeMode||scannedStaff?'the next unit QR.':'a cleaner personal QR.'),true);
+  showStatus((officeMode?'Office staff: '+(document.getElementById('officeStaff').value||'not selected'):('Cleaner: '+(scannedStaff||'not identified')))+'. Press SCAN to scan '+(officeMode||scannedStaff?'the next unit QR.':'a cleaner personal QR.'),true);
 }
 function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not selected'):(scannedStaff||'not identified');document.getElementById('scanIdentity').innerHTML='Name: <b>'+who+'</b>';}
 function resetTransaction(){stopScanner();scannedStaff='';scanStep='STAFF';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready',true);}
