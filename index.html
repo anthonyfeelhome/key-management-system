@@ -157,7 +157,7 @@ function playTransactionSound(success){
     }
   }catch(e){}
 }
-function apiCall(params){return new Promise((resolve,reject)=>{if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);const script=document.createElement('script');const timer=setTimeout(()=>finish(new Error('No response from the server after 45 seconds. Check your connection before retrying, and verify the Transaction Log to avoid duplicate scans.')),45000);function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}window[cb]=(data)=>finish(null,data);script.onerror=()=>finish(new Error('Could not connect to Apps Script API. Check the Web App URL and deployment permissions.'));const u=new URL(API_URL);Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));script.src=u.toString();document.head.appendChild(script);});}
+function apiCall(params){return new Promise((resolve,reject)=>{if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);const script=document.createElement('script');const timer=setTimeout(()=>finish(new Error('No response from the server after 20 seconds. Check your connection before retrying, and verify the Transaction Log to avoid duplicate scans.')),45000);function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}window[cb]=(data)=>finish(null,data);script.onerror=()=>finish(new Error('Could not connect to Apps Script API. Check the Web App URL and deployment permissions.'));const u=new URL(API_URL);Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));script.src=u.toString();document.head.appendChild(script);});}
 function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
 function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction();}
 function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE':'CLEANER';document.getElementById('officePicker').classList.toggle('hidden',!officeMode);document.querySelector('.mode-link').textContent=officeMode?'Switch to cleaner scan mode':'Office staff mode';resetTransaction();}
@@ -200,17 +200,22 @@ async function startScanner(){
 }
 async function stopScanner(){
   const reader=document.getElementById('reader');
-  // Always restore the controls, even if the browser reports that the camera is already stopped.
-  if(scanner){
-    try{if(scannerRunning)await scanner.stop();}catch(e){}
-    try{await scanner.clear();}catch(e){}
-  }
+  const oldScanner=scanner;
+  // Reset UI state immediately so STOP SCAN always changes back to SCAN.
   scannerRunning=false;
   scanner=null;
-  reader.classList.add('hidden');
-  reader.innerHTML='';
-  document.getElementById('scanPrompt').classList.add('hidden');
   updateScanButtons(false);
+  document.getElementById('scanPrompt').classList.add('hidden');
+  try{
+    if(oldScanner){
+      try{await oldScanner.stop();}catch(e){}
+      try{await oldScanner.clear();}catch(e){}
+    }
+  }finally{
+    reader.classList.add('hidden');
+    reader.innerHTML='';
+    updateScanButtons(false);
+  }
 }
 async function stopCameraShowProcessing(){const reader=document.getElementById('reader');reader.classList.remove('hidden');if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}reader.innerHTML='<div class="processing-overlay"><div class="spinner"></div><div id="processingText">Processing…</div><div class="muted" style="color:#d0d5dd">Please wait. Do not scan again.</div></div>';document.getElementById('scanPrompt').classList.add('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
 function parseStaffQr(t){const m=String(t||'').trim().match(/^STAFF\|([A-Z0-9_-]+)$/i);return m?m[1].toUpperCase():'';}
@@ -255,11 +260,20 @@ async function handleDecodedQr(txt){
   if(!staff){
     finishUnitScan(false,'Transaction failed','Please identify the borrower first.').catch(()=>{});return;
   }
+  // Cleaner accidentally scans a personal badge while the app expects a unit QR.
+  // Explain the correct next step and resume the same camera after OK.
+  if(parseStaffQr(txt)){
+    if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}
+    document.getElementById('cleanerErrorTitle').textContent='Please scan Unit QR';
+    document.getElementById('cleanerErrorMessage').textContent='This is a Cleaner QR. Please scan the Unit QR on the card.';
+    document.getElementById('cleanerErrorModal').classList.remove('hidden');
+    scanBusy=false;lastDecodedText='';return;
+  }
   const keyId=parseUnitQr(txt);
   const matchedUnit=keyId?findUnitById(keyId):null;
   if(!keyId||!matchedUnit){
     const available=appData&&Array.isArray(appData.keys)?appData.keys.length:0;
-    finishUnitScan(false,'Unit QR not recognised','Scanned: '+String(txt).trim()+'; parsed ID: '+(keyId||'invalid format')+'. Loaded units: '+available+'. Check the QR content and Unit ID in Key Status.').catch(()=>{});
+    finishUnitScan(false,'Unit QR not recognised','Please scan Unit QR on the card.').catch(()=>{});
     return;
   }
   showStatus('Processing…',true);
@@ -298,6 +312,7 @@ function closeCleanerErrorModal(){
   document.getElementById('cleanerErrorModal').classList.add('hidden');
   // Keep the camera active so the cleaner can immediately retry the correct badge.
   if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}
+  const prompt=document.getElementById('scanPrompt');if(prompt){prompt.textContent=(!officeMode&&scanStep==='STAFF')?'Cleaner QR':'Unit QR';prompt.classList.remove('hidden');}
 }
 function closeResultModal(){
   document.getElementById('resultModal').classList.add('hidden');
