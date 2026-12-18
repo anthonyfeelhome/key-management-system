@@ -86,6 +86,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wu
 const PRESELECTED_UNIT = new URLSearchParams(location.search).get('key') || '';
 let appData=null, selectedAction='BORROW', userMethod='CLEANER', scanner=null, scannerRunning=false, scanStep='STAFF', scannedStaff='', scanBusy=false, lastDecodedText='', lastOfficeStaff='';
 let officeMode=false;
+// Camera shutdown is deliberately independent from the Google transaction request.
+let scannerStopPromise=Promise.resolve();
 // iPhone/Safari requires audio to be unlocked by a user gesture.
 let soundContext=null;
 function unlockSound(){
@@ -157,7 +159,20 @@ function playTransactionSound(success){
     }
   }catch(e){}
 }
-function apiCall(params){return new Promise((resolve,reject)=>{if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);const script=document.createElement('script');const timer=setTimeout(()=>finish(new Error('No response from the server after 20 seconds. Check your connection before retrying, and verify the Transaction Log to avoid duplicate scans.')),45000);function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}window[cb]=(data)=>finish(null,data);script.onerror=()=>finish(new Error('Could not connect to Apps Script API. Check the Web App URL and deployment permissions.'));const u=new URL(API_URL);Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));script.src=u.toString();document.head.appendChild(script);});}
+function apiCall(params){return new Promise((resolve,reject)=>{
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL)){reject(new Error('Please set API_URL to your deployed Apps Script /exec URL.'));return;}
+  const cb='kmsCb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
+  const script=document.createElement('script');
+  const startedAt=Date.now();
+  const timer=setTimeout(()=>finish(new Error('No response from Google after 30 seconds. Please check the Transaction Log before scanning again to avoid a duplicate transaction.')),30000);
+  function finish(err,data){clearTimeout(timer);delete window[cb];script.remove();if(!err&&data&&typeof data==='object'){data.clientMs=Date.now()-startedAt;}err?reject(err):resolve(data);}
+  window[cb]=(data)=>finish(null,data);
+  script.onerror=()=>finish(new Error('Could not connect to the Google system. Check the internet connection and Web App URL.'));
+  const u=new URL(API_URL);
+  Object.entries({...params,api:'1',callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));
+  script.src=u.toString();
+  document.head.appendChild(script);
+});}
 function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
 function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction();}
 function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE':'CLEANER';document.getElementById('officePicker').classList.toggle('hidden',!officeMode);document.querySelector('.mode-link').textContent=officeMode?'Switch to cleaner scan mode':'Office staff mode';resetTransaction();}
@@ -169,11 +184,25 @@ function updateScanButtons(running){
   document.getElementById('startScanBtn').classList.toggle('hidden',!!running);
   document.getElementById('stopScanBtn').classList.toggle('hidden',!running);
 }
+function stopScannerInstance_(instance){
+  if(!instance)return Promise.resolve();
+  let stopResult;
+  try{stopResult=instance.stop();}catch(e){stopResult=Promise.resolve();}
+  return Promise.resolve(stopResult).catch(()=>{}).then(()=>{
+    try{return instance.clear();}catch(e){return Promise.resolve();}
+  }).catch(()=>{});
+}
 async function startScanner(){
   unlockSound();
   if(scannerRunning)return;
   if(typeof Html5Qrcode==='undefined'){showStatus('Scanner unavailable. Check internet connection.',false);return;}
   if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Select your name first.',false);return;}
+  // Avoid racing a previous camera shutdown when starting the next scan.
+  const cleanupReady=await Promise.race([
+    Promise.resolve(scannerStopPromise).then(()=>true),
+    new Promise(resolve=>setTimeout(()=>resolve(false),4000))
+  ]);
+  if(!cleanupReady){showStatus('Camera is still closing. Please wait a moment and press SCAN again.',false);return;}
   const reader=document.getElementById('reader');
   const prompt=ensureScanPrompt();
   try{
@@ -184,40 +213,50 @@ async function startScanner(){
     updateScanButtons(true);
     reader.style.scrollMarginTop='12px';
     reader.scrollIntoView({behavior:'smooth',block:'start'});
-    // Recreate the scanner after each stop so the camera can always restart cleanly.
-    if(!scanner)scanner=new Html5Qrcode('reader');
+    scanner=new Html5Qrcode('reader');
     await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240},aspectRatio:1},txt=>handleDecodedQr(txt),()=>{});
     scannerRunning=true;
     reader.appendChild(prompt);
     prompt.classList.remove('hidden');
     showStatus('Scanning',true);
   }catch(err){
-    scannerRunning=false;
+    const failedScanner=scanner;
+    scanner=null;scannerRunning=false;
+    if(failedScanner)scannerStopPromise=stopScannerInstance_(failedScanner);
     updateScanButtons(false);
     reader.classList.add('hidden');
     showStatus('Camera error: '+err,false);
   }
 }
-async function stopScanner(){
+function stopScanner(){
+  const oldScanner=scanner;
+  scanner=null;
+  scannerRunning=false;
+  updateScanButtons(false);
+  const reader=document.getElementById('reader');
+  const prompt=document.getElementById('scanPrompt');
+  if(prompt)prompt.classList.add('hidden');
+  reader.classList.add('hidden');
+  if(oldScanner)scannerStopPromise=stopScannerInstance_(oldScanner);
+  reader.innerHTML='';
+  return scannerStopPromise;
+}
+function stopCameraShowProcessing(){
   const reader=document.getElementById('reader');
   const oldScanner=scanner;
-  // Reset UI state immediately so STOP SCAN always changes back to SCAN.
-  scannerRunning=false;
   scanner=null;
-  updateScanButtons(false);
-  document.getElementById('scanPrompt').classList.add('hidden');
-  try{
-    if(oldScanner){
-      try{await oldScanner.stop();}catch(e){}
-      try{await oldScanner.clear();}catch(e){}
-    }
-  }finally{
-    reader.classList.add('hidden');
-    reader.innerHTML='';
-    updateScanButtons(false);
+  scannerRunning=false;
+  // Start camera shutdown but DO NOT wait for it before sending the transaction.
+  if(oldScanner){
+    try{if(typeof oldScanner.pause==='function')oldScanner.pause(true);}catch(e){}
+    scannerStopPromise=stopScannerInstance_(oldScanner);
   }
+  reader.classList.remove('hidden');
+  reader.innerHTML='<div class="processing-overlay"><div class="spinner"></div><div id="processingText">Processing…</div><div class="muted" style="color:#d0d5dd">Please wait. Do not scan again.</div></div>';
+  document.getElementById('scanPrompt').classList.add('hidden');
+  document.getElementById('startScanBtn').classList.add('hidden');
+  document.getElementById('stopScanBtn').classList.add('hidden');
 }
-async function stopCameraShowProcessing(){const reader=document.getElementById('reader');reader.classList.remove('hidden');if(scanner&&scannerRunning){try{await scanner.stop();}catch(e){}scannerRunning=false;}reader.innerHTML='<div class="processing-overlay"><div class="spinner"></div><div id="processingText">Processing…</div><div class="muted" style="color:#d0d5dd">Please wait. Do not scan again.</div></div>';document.getElementById('scanPrompt').classList.add('hidden');document.getElementById('startScanBtn').classList.add('hidden');document.getElementById('stopScanBtn').classList.add('hidden');}
 function parseStaffQr(t){const m=String(t||'').trim().match(/^STAFF\|([A-Z0-9_-]+)$/i);return m?m[1].toUpperCase():'';}
 function normalizeUnitId(value){return String(value??'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/[\u2010-\u2015\u2212\uFE63\uFF0D]/g,'-').replace(/\s+/g,'').toUpperCase();}
 function parseUnitQr(t){const v=String(t||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();if(/^STAFF\|/i.test(v))return '';try{const u=new URL(v),k=u.searchParams.get('key');if(k)return normalizeUnitId(k);}catch(e){}const raw=v.replace(/^UNIT\|/i,'');const id=normalizeUnitId(raw);return /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(id)?id:'';}
@@ -279,7 +318,7 @@ async function handleDecodedQr(txt){
     scanBusy=false;lastDecodedText='';return;
   }
   showStatus('Processing…',true);
-  await stopCameraShowProcessing();
+  stopCameraShowProcessing();
   let slowNotice=setTimeout(()=>{
     const t=document.getElementById('processingText');
     if(t)t.textContent='Still processing…';
@@ -288,6 +327,7 @@ async function handleDecodedQr(txt){
     .then(async r=>{
       clearTimeout(slowNotice);
       const ok=!!r.ok;
+      if(typeof r.serverMs==='number')console.info('KMS transaction timing: server '+r.serverMs+' ms; browser '+(r.clientMs||'n/a')+' ms');
       if(navigator.vibrate)navigator.vibrate(ok?100:[100,60,100]);
       if(officeMode){lastOfficeStaff=staff;document.getElementById('officeStaff').value=staff;}
       if(!officeMode){scannedStaff=staff;scanStep='UNIT';}
