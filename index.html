@@ -272,9 +272,11 @@ async function handleDecodedQr(txt){
   const keyId=parseUnitQr(txt);
   const matchedUnit=keyId?findUnitById(keyId):null;
   if(!keyId||!matchedUnit){
-    const available=appData&&Array.isArray(appData.keys)?appData.keys.length:0;
-    finishUnitScan(false,'Unit QR not recognised','Please scan Unit QR on the card.').catch(()=>{});
-    return;
+    if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}
+    document.getElementById('cleanerErrorTitle').textContent='Please scan Unit QR';
+    document.getElementById('cleanerErrorMessage').textContent='This QR code is not a registered unit. Please scan the Unit QR on the card.';
+    document.getElementById('cleanerErrorModal').classList.remove('hidden');
+    scanBusy=false;lastDecodedText='';return;
   }
   showStatus('Processing…',true);
   await stopCameraShowProcessing();
@@ -310,8 +312,9 @@ function closeCleanerModal(){
 }
 function closeCleanerErrorModal(){
   document.getElementById('cleanerErrorModal').classList.add('hidden');
-  // Keep the camera active so the cleaner can immediately retry the correct badge.
+  // Resume the existing live camera; keep the current step and cleaner identity.
   if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}
+  scanBusy=false;lastDecodedText='';
   const prompt=document.getElementById('scanPrompt');if(prompt){prompt.textContent=(!officeMode&&scanStep==='STAFF')?'Cleaner QR':'Unit QR';prompt.classList.remove('hidden');}
 }
 function closeResultModal(){
