@@ -318,7 +318,7 @@ async function handleDecodedQr(txt){
     scanBusy=false;lastDecodedText='';return;
   }
   showStatus('Processing…',true);
-// TEMPORARY TEST: bypass camera shutdown
+  // Keep the camera running while the transaction is in flight. scanBusy blocks duplicate submissions.
   let slowNotice=setTimeout(()=>{
     const t=document.getElementById('processingText');
     if(t)t.textContent='Still processing…';
@@ -326,6 +326,8 @@ async function handleDecodedQr(txt){
   apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:selectedAction})
     .then(async r=>{
       clearTimeout(slowNotice);
+      // Stop the camera after the server responds, before showing the result popup.
+      await stopScanner();
       const ok=!!r.ok;
       if(typeof r.serverMs==='number')console.info('KMS transaction timing: server '+r.serverMs+' ms; browser '+(r.clientMs||'n/a')+' ms');
       if(navigator.vibrate)navigator.vibrate(ok?100:[100,60,100]);
@@ -338,6 +340,8 @@ async function handleDecodedQr(txt){
     })
     .catch(async e=>{
       clearTimeout(slowNotice);
+      // Stop the camera after a request error or timeout as well.
+      await stopScanner();
       if(!officeMode){scannedStaff=staff;scanStep='UNIT';}
       updateIdentity();
       await finishUnitScan(false,'Transaction failed',e.message||'Unable to contact the server.');
