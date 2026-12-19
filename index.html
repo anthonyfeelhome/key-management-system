@@ -318,7 +318,7 @@ async function handleDecodedQr(txt){
     scanBusy=false;lastDecodedText='';return;
   }
   showStatus('Processing…',true);
-  stopCameraShowProcessing();
+// TEMPORARY TEST: bypass camera shutdown
   let slowNotice=setTimeout(()=>{
     const t=document.getElementById('processingText');
     if(t)t.textContent='Still processing…';
