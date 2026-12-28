@@ -7,53 +7,72 @@
   <title>Key Management System</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.primary-area{min-height:calc(100svh - 28px);display:flex;flex-direction:column;justify-content:center;padding:8px 0}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:22px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.action-btn .button-subtext{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:1.2}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.mode-link{display:inline-block;width:auto;margin:14px 0 0;padding:4px 0;background:transparent;color:#667085;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;box-shadow:none}.mode-link:active{color:#1769aa}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.scan-prompt{position:absolute;z-index:20;left:50%;top:14px;transform:translateX(-50%);width:80%;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;text-align:center;font-size:20px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:none}#reader{position:relative}.identity-plain{margin:12px 0 0;padding:0;background:transparent!important;color:#344054!important;border:0!important;box-shadow:none!important;font-size:15px;line-height:1.4}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:600;font-size:13px;color:#667085;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:before{content:'＋ ';text-decoration:none;display:inline-block}details[open] summary:before{content:'－ '}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:36px;font-weight:900;margin:14px 0;line-height:1.2;overflow-wrap:anywhere}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.modal-warning{font-size:38px;margin-bottom:8px}.small-note{font-size:12px;color:#667085;margin-top:10px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
+    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.primary-area{min-height:calc(100svh - 28px);display:flex;flex-direction:column;justify-content:center;padding:8px 0}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:22px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.action-btn .button-subtext{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:1.2}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.mode-link{display:inline-block;width:auto;margin:14px 0 0;padding:4px 0;background:transparent;color:#667085;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;box-shadow:none}.mode-link:active{color:#1769aa}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.scan-prompt{position:absolute;z-index:20;left:50%;top:14px;transform:translateX(-50%);width:80%;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;text-align:center;font-size:20px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:none}#reader{position:relative}.identity-plain{margin:12px 0 0;padding:0;background:transparent!important;color:#344054!important;border:0!important;box-shadow:none!important;font-size:15px;line-height:1.4}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:600;font-size:13px;color:#667085;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:before{content:'＋ ';text-decoration:none;display:inline-block}details[open] summary:before{content:'－ '}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:36px;font-weight:900;margin:14px 0;line-height:1.2;overflow-wrap:anywhere}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.modal-warning{font-size:38px;margin-bottom:8px}.small-note{font-size:12px;color:#667085;margin-top:10px}.page-screen{min-height:calc(100svh - 28px);width:100%}.page-screen.hidden{display:none!important}.page-content{max-width:520px;margin:0 auto;min-height:calc(100svh - 28px);display:flex;flex-direction:column;justify-content:center;padding:8px 0}.main-content{align-items:stretch}.main-card{text-align:center;padding:24px 20px}.main-card h2{margin-bottom:24px}.main-card label{text-align:left}.main-card .mode-link{display:block;margin:18px auto 0}.page-topbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}.page-heading{font-size:20px;font-weight:800;color:#17212b}.back-button{width:46px;height:46px;min-width:46px;margin:0;padding:0;border-radius:14px;background:#fff;color:#1769aa;border:1px solid #d5dce5;font-size:34px;line-height:1;box-shadow:0 2px 7px #0000000d}.page-card{margin-bottom:13px}.selected-person{text-align:center;font-size:18px;font-weight:800;margin:0 0 16px;color:#344054}.scanner-card{margin-top:0}.scanner-card:not(.hidden){display:block}.scanner-card .identity-plain{display:none}.manual-page-card{width:100%}.manual-actions{margin-top:16px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
   </style>
 </head>
 <body>
 <div class="wrap">
-<div class="primary-area">
-  <div class="card">
-    <h2>Key Management System</h2>
-    <div class="action-grid">
-      <button id="borrowMode" class="action-btn active" onclick="setAction('BORROW')"><span>BORROW</span><span class="button-subtext">Pinjam</span></button>
-      <button id="returnMode" class="action-btn inactive" onclick="setAction('RETURN')"><span>RETURN</span><span class="button-subtext">Pulangkan</span></button>
+  <section id="mainPage" class="page-screen active-page">
+    <div class="page-content main-content">
+      <div class="card main-card">
+        <h2>Key Management System</h2>
+        <div id="cleanerPicker">
+          <label for="cleanerStaff">Select cleaner name</label>
+          <select id="cleanerStaff" onchange="onCleanerSelectionChange()"><option value="">Loading names…</option></select>
+        </div>
+        <button class="mode-link" onclick="openOfficeAccess()">Office staff mode</button>
+        <button class="mode-link" onclick="requestManualAccess()">Manual backup</button>
+      </div>
     </div>
-    <div id="cleanerPicker">
-      <label for="cleanerStaff">Select cleaner name</label>
-      <select id="cleanerStaff" onchange="onCleanerSelectionChange()"><option value="">Loading names…</option></select>
-      <p class="muted">Select your name. Please confirm it before scanning a unit QR.</p>
-    </div>
-    <button class="mode-link" onclick="toggleOfficeMode()">Office staff mode</button>
-    <div id="officePicker" class="hidden">
-      <label for="officeStaff">Select office staff name</label>
-      <select id="officeStaff" onchange="updateScanAccess()"><option value="">Loading names…</option></select>
-      <p class="muted">Office staff mode is protected by a 4-digit access PIN.</p>
-    </div>
-  </div>
+  </section>
 
-  <div class="card" id="scannerCard">
-    <button id="startScanBtn" onclick="startScanner()" disabled>SCAN</button>
+  <section id="cleanerPage" class="page-screen hidden">
+    <div class="page-content">
+      <div class="page-topbar"><button class="back-button" onclick="backToMain('CLEANER')" aria-label="Back">‹</button><div class="page-heading">Cleaner mode</div></div>
+      <div class="card page-card">
+        <div class="selected-person" id="cleanerPageName"></div>
+        <div class="action-grid">
+          <button id="borrowMode" class="action-btn active" onclick="setAction('BORROW')"><span>BORROW</span><span class="button-subtext">Pinjam</span></button>
+          <button id="returnMode" class="action-btn inactive" onclick="setAction('RETURN')"><span>RETURN</span><span class="button-subtext">Pulangkan</span></button>
+        </div>
+      </div>
+      <div id="cleanerScannerSlot"></div>
+    </div>
+  </section>
+
+  <section id="officePage" class="page-screen hidden">
+    <div class="page-content">
+      <div class="page-topbar"><button class="back-button" onclick="backToMain('OFFICE')" aria-label="Back">‹</button><div class="page-heading">Office staff mode</div></div>
+      <div class="card page-card">
+        <label for="officeStaff">Select office staff name</label>
+        <select id="officeStaff" onchange="updateScanAccess()"><option value="">Loading names…</option></select>
+      </div>
+      <div id="officeScannerSlot"></div>
+    </div>
+  </section>
+
+  <section id="manualPage" class="page-screen hidden">
+    <div class="page-content">
+      <div class="page-topbar"><button class="back-button" onclick="backToMain('MANUAL')" aria-label="Back">‹</button><div class="page-heading">Manual backup</div></div>
+      <div class="card page-card manual-page-card">
+        <label for="manualStaff">Borrower name</label>
+        <select id="manualStaff"><option value="">Loading names…</option></select>
+        <label for="manualUnit">Unit / card</label>
+        <select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
+        <div id="unitInfo" class="status">Select a unit to view quantities.</div>
+        <div class="actions manual-actions"><button onclick="manualSend('BORROW')">BORROW 1</button><button class="secondary" onclick="manualSend('RETURN')">RETURN 1</button></div>
+        <div id="manualResult" class="status hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card scanner-card hidden" id="scannerCard">
+    <button id="startScanBtn" onclick="startScanner()" disabled>SCAN UNIT QR</button>
     <button id="stopScanBtn" class="secondary hidden" onclick="stopScanner()">STOP SCAN</button>
     <div id="scanPrompt" class="scan-prompt hidden" aria-live="polite"></div>
     <div id="reader" class="hidden"></div>
     <div id="scanStatus" class="status hidden">Loading…</div>
     <div id="scanIdentity" class="identity-plain">Name: not identified</div>
-  </div>
-
-
-
-  </div>
-  <div class="card" id="manualCard">
-    <details id="manualDetails">
-      <summary onclick="requestManualAccess(event)">Manual backup</summary>
-      <p class="muted">Use this if the camera is unavailable or a QR code is damaged.</p>
-      <label for="manualStaff">Borrower</label><select id="manualStaff"><option value="">Loading names…</option></select>
-      <label for="manualUnit">Unit / card</label><select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
-      <div id="unitInfo" class="status">Select a unit to view quantities.</div>
-      <div class="actions"><button onclick="manualSend('BORROW')">BORROW 1</button><button class="secondary" onclick="manualSend('RETURN')">RETURN 1</button></div>
-      <div id="manualResult" class="status hidden"></div>
-    </details>
   </div>
   <footer>Key Management System</footer>
 </div>
@@ -251,6 +270,31 @@ function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r
   const fillNames=(id,names)=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(names.includes(old))sel.value=old;};
   fillNames('manualStaff',allNames);fillNames('officeStaff',officeNames);fillNames('cleanerStaff',cleanerNames);
   const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&officeNames.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;updateScanAccess();showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
+function showPage(pageId,scannerSlotId){
+  stopScanner();
+  ['mainPage','cleanerPage','officePage','manualPage'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==pageId));
+  const card=document.getElementById('scannerCard');
+  if(scannerSlotId){document.getElementById(scannerSlotId).appendChild(card);card.classList.remove('hidden');}
+  else card.classList.add('hidden');
+  window.scrollTo({top:0,behavior:'instant'});
+  updateScanAccess();
+}
+function backToMain(from){
+  stopScanner();
+  document.getElementById('resultModal').classList.add('hidden');
+  document.getElementById('cleanerErrorModal').classList.add('hidden');
+  if(from==='CLEANER'){
+    scannedStaff='';pendingCleaner='';document.getElementById('cleanerStaff').value='';
+    document.getElementById('cleanerPageName').textContent='';
+  }else if(from==='OFFICE'){
+    officeMode=false;userMethod='CLEANER';document.getElementById('officeStaff').value='';
+  }else if(from==='MANUAL'){
+    manualUnlocked=false;document.getElementById('manualStaff').value='';document.getElementById('manualUnit').value='';
+    document.getElementById('manualResult').classList.add('hidden');showUnitInfo();
+  }
+  resetTransaction(false);
+  showPage('mainPage');
+}
 function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction(false);}
 function onCleanerSelectionChange(){
   const selected=document.getElementById('cleanerStaff').value;
@@ -264,31 +308,26 @@ function confirmCleanerSelection(confirmed){
   if(confirmed){
     scannedStaff=pendingCleaner;
     document.getElementById('cleanerStaff').value=scannedStaff;
+    document.getElementById('cleanerPageName').textContent=scannedStaff;
+    officeMode=false;userMethod='CLEANER';
     updateIdentity();
     updateScanAccess();
-    showStatus('Confirmed: '+scannedStaff+'. Press SCAN to scan the Unit QR.',true);
+    showPage('cleanerPage','cleanerScannerSlot');
+    showStatus('Ready. Choose Borrow or Return, then scan the Unit QR.',true);
   }else{
     scannedStaff='';
     document.getElementById('cleanerStaff').value='';
     updateIdentity();
-    showStatus('Please select your name again.',true);
   }
   pendingCleaner='';
 }
-function toggleOfficeMode(){
-  if(officeMode){
-    officeMode=false;userMethod='CLEANER';
-    document.getElementById('officePicker').classList.add('hidden');
-    document.getElementById('cleanerPicker').classList.remove('hidden');
-    document.querySelector('.mode-link').textContent='Office staff mode';
-    resetTransaction(true);
-    return;
-  }
+function openOfficeAccess(){
   document.getElementById('officePinInput').value='';
   document.getElementById('officePinError').textContent='';
   document.getElementById('officePinModal').classList.remove('hidden');
   setTimeout(()=>document.getElementById('officePinInput').focus(),100);
 }
+
 function closeOfficePinModal(){document.getElementById('officePinModal').classList.add('hidden');document.getElementById('officePinInput').value='';}
 function verifyOfficePin(){
   const pin=document.getElementById('officePinInput').value;
@@ -300,10 +339,10 @@ function verifyOfficePin(){
   }
   closeOfficePinModal();
   officeMode=true;userMethod='OFFICE';
-  document.getElementById('cleanerPicker').classList.add('hidden');
-  document.getElementById('officePicker').classList.remove('hidden');
-  document.querySelector('.mode-link').textContent='Switch to cleaner mode';
-  resetTransaction(true);
+  scannedStaff='';pendingCleaner='';
+  updateIdentity();updateScanAccess();
+  showPage('officePage','officeScannerSlot');
+  showStatus('Select your office staff name, then scan the Unit QR.',true);
 }
 function updateScanAccess(){const allowed=officeMode?!!document.getElementById('officeStaff').value:!!scannedStaff;const b=document.getElementById('startScanBtn');if(b)b.disabled=!allowed;}
 function showStatus(m,ok){const e=document.getElementById('scanStatus');if(/^ready$/i.test(String(m).trim())){e.classList.add('hidden');return;}e.textContent=m;e.className='status '+(ok?'good':'bad');}
@@ -482,9 +521,8 @@ function closeResultModal(){
 }
 function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not identified'):(scannedStaff||'not identified');const el=document.getElementById('scanIdentity');el.className='identity-plain';el.textContent='Name: '+who;updateScanAccess();}
 function resetTransaction(clearIdentity=true){stopScanner();if(clearIdentity){scannedStaff='';pendingCleaner='';document.getElementById('cleanerStaff').value='';}scanStep='UNIT';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('cleanerConfirmModal').classList.add('hidden');document.getElementById('cleanerErrorModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready',true);}
-function requestManualAccess(event){
-  if(manualUnlocked)return;
-  event.preventDefault();
+function requestManualAccess(){
+  if(manualUnlocked){showPage('manualPage');return;}
   document.getElementById('manualPinInput').value='';
   document.getElementById('manualPinError').textContent='';
   document.getElementById('manualPinModal').classList.remove('hidden');
@@ -501,8 +539,7 @@ function verifyManualPin(){
   }
   manualUnlocked=true;
   closeManualPinModal();
-  const details=document.getElementById('manualDetails');
-  details.open=true;
+  showPage('manualPage');
 }
 function manualSend(a){const staff=document.getElementById('manualStaff').value,keyId=document.getElementById('manualUnit').value;if(!staff||!keyId){showManualResult('Please select borrower and unit.',false);return;}apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:a}).then(r=>{showManualResult(r.message,!!r.ok);loadData();}).catch(e=>showManualResult(e.message,false));}
 window.addEventListener('beforeunload',()=>{if(scanner&&scannerRunning)scanner.stop();});
