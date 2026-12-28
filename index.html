@@ -7,11 +7,12 @@
   <title>Key Management System</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:22px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.action-btn .button-subtext{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:1.2}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.mode-link{display:inline-block;width:auto;margin:14px 0 0;padding:4px 0;background:transparent;color:#667085;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;box-shadow:none}.mode-link:active{color:#1769aa}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.scan-prompt{position:absolute;z-index:20;left:50%;top:14px;transform:translateX(-50%);width:80%;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;text-align:center;font-size:20px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:none}#reader{position:relative}.identity-plain{margin:12px 0 0;padding:0;background:transparent!important;color:#344054!important;border:0!important;box-shadow:none!important;font-size:15px;line-height:1.4}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:600;font-size:13px;color:#667085;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:before{content:'＋ ';text-decoration:none;display:inline-block}details[open] summary:before{content:'－ '}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:23px;font-weight:800;margin:10px 0}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.modal-warning{font-size:38px;margin-bottom:8px}.small-note{font-size:12px;color:#667085;margin-top:10px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
+    *{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f3f5f7;margin:0;padding:14px;color:#17212b}.wrap{max-width:520px;margin:auto}.primary-area{min-height:calc(100svh - 28px);display:flex;flex-direction:column;justify-content:center;padding:8px 0}.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:13px;box-shadow:0 2px 9px #0001}h2{margin:0 0 5px;font-size:23px}h3{margin:0 0 10px;font-size:18px}.muted{color:#667085;font-size:13px;line-height:1.45}button,select{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccd3dc;background:#fff}button{border:0;background:#1769aa;color:#fff;font-weight:750;margin-top:10px;cursor:pointer}button:disabled{opacity:.45}.hidden{display:none!important}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action-btn{min-height:112px;font-size:22px;letter-spacing:.5px;margin:0;border-radius:16px;box-shadow:0 3px 8px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.action-btn .button-subtext{font-size:14px;font-weight:600;letter-spacing:.2px;line-height:1.2}.action-btn.active{background:#1769aa;color:#fff;opacity:1}.action-btn.inactive{background:#d9dde3;color:#707783;box-shadow:none}.mode-link{display:inline-block;width:auto;margin:14px 0 0;padding:4px 0;background:transparent;color:#667085;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;box-shadow:none}.mode-link:active{color:#1769aa}.secondary{background:#606975}.outline{background:#fff;color:#1769aa;border:1px solid #1769aa}.status{padding:12px;border-radius:10px;background:#eef4fa;color:#244d70;line-height:1.45;margin-top:12px;font-size:14px}.scan-prompt{position:absolute;z-index:20;left:50%;top:14px;transform:translateX(-50%);width:80%;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;text-align:center;font-size:20px;font-weight:800;letter-spacing:.2px;pointer-events:none;box-shadow:none}#reader{position:relative}.identity-plain{margin:12px 0 0;padding:0;background:transparent!important;color:#344054!important;border:0!important;box-shadow:none!important;font-size:15px;line-height:1.4}.good{background:#e8f5ec;color:#17643a}.bad{background:#fff0ef;color:#a12622}label{display:block;font-weight:700;margin:12px 0 6px}#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:12px}#reader video{border-radius:12px;width:100%!important;height:auto!important;object-fit:cover}.processing-overlay{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101828;color:#fff;border-radius:12px;font-weight:700}.spinner{width:46px;height:46px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}details summary{font-weight:600;font-size:13px;color:#667085;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 0;list-style:none}details summary::-webkit-details-marker{display:none}details summary:before{content:'＋ ';text-decoration:none;display:inline-block}details[open] summary:before{content:'－ '}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{margin-top:0}.modal-backdrop{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000}.modal{position:relative;width:100%;max-width:360px;background:#fff;border-radius:18px;padding:26px 20px 22px;text-align:center;box-shadow:0 12px 40px #0003}.modal-close{position:absolute;right:10px;top:8px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;background:#eef1f4;color:#344054;font-size:25px;line-height:1}.modal-icon{font-size:38px;margin-bottom:8px}.modal-name{font-size:36px;font-weight:900;margin:14px 0;line-height:1.2;overflow-wrap:anywhere}.modal-instruction{font-size:16px;line-height:1.5;color:#475467}.modal-warning{font-size:38px;margin-bottom:8px}.small-note{font-size:12px;color:#667085;margin-top:10px}footer{text-align:center;color:#667085;font-size:11px;padding:8px}
   </style>
 </head>
 <body>
 <div class="wrap">
+<div class="primary-area">
   <div class="card">
     <h2>Key Management System</h2>
     <div class="action-grid">
@@ -38,14 +39,14 @@
     <div id="reader" class="hidden"></div>
     <div id="scanStatus" class="status hidden">Loading…</div>
     <div id="scanIdentity" class="identity-plain">Name: not identified</div>
-    <button class="outline" onclick="resetTransaction()">RESET NAME</button>
   </div>
 
 
 
+  </div>
   <div class="card" id="manualCard">
-    <details>
-      <summary>Manual backup</summary>
+    <details id="manualDetails">
+      <summary onclick="requestManualAccess(event)">Manual backup</summary>
       <p class="muted">Use this if the camera is unavailable or a QR code is damaged.</p>
       <label for="manualStaff">Borrower</label><select id="manualStaff"><option value="">Loading names…</option></select>
       <label for="manualUnit">Unit / card</label><select id="manualUnit" onchange="showUnitInfo()"><option value="">Loading units…</option></select>
@@ -57,10 +58,9 @@
   <footer>Key Management System</footer>
 </div>
 
-<div id="cleanerConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cleanerConfirmTitle">
+<div id="cleanerConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-icon">👤</div>
-    <h3 id="cleanerConfirmTitle">Confirm cleaner name</h3>
     <div class="modal-instruction">You selected:</div>
     <div id="cleanerConfirmName" class="modal-name"></div>
     <div class="modal-instruction">Is this the correct name?</div>
@@ -80,6 +80,18 @@
     <div id="officePinError" class="small-note" style="color:#b42318"></div>
     <button onclick="verifyOfficePin()">UNLOCK OFFICE MODE</button>
     <button class="secondary" onclick="closeOfficePinModal()">CANCEL</button>
+  </div>
+</div>
+
+<div id="manualPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualPinTitle">
+  <div class="modal">
+    <div class="modal-icon">🔒</div>
+    <h3 id="manualPinTitle">Manual backup access</h3>
+    <div class="modal-instruction">Enter the 4-digit access PIN to continue.</div>
+    <input id="manualPinInput" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" style="width:100%;padding:14px;border:1px solid #ccd3dc;border-radius:12px;font-size:22px;text-align:center;letter-spacing:8px;margin-top:14px" onkeydown="if(event.key==='Enter')verifyManualPin()">
+    <div id="manualPinError" class="small-note" style="color:#b42318"></div>
+    <button onclick="verifyManualPin()">UNLOCK MANUAL BACKUP</button>
+    <button class="secondary" onclick="closeManualPinModal()">CANCEL</button>
   </div>
 </div>
 
@@ -116,7 +128,7 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wuSeVrOpClGgbCrFHkqMpLSF5xN95aWWsDcMuDDk8ldqm50Q/exec';
 const PRESELECTED_UNIT = new URLSearchParams(location.search).get('key') || '';
 let appData=null, selectedAction='BORROW', userMethod='CLEANER', scanner=null, scannerRunning=false, scanStep='UNIT', scannedStaff='', pendingCleaner='', scanBusy=false, lastDecodedText='', lastOfficeStaff='';
-let officeMode=false;
+let officeMode=false, manualUnlocked=false;
 // Camera shutdown is deliberately independent from the Google transaction request.
 let scannerStopPromise=Promise.resolve();
 // iPhone/Safari requires audio to be unlocked by a user gesture.
@@ -230,7 +242,15 @@ function apiCall(params){return new Promise((resolve,reject)=>{
   script.src=u.toString();
   document.head.appendChild(script);
 });}
-function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff','cleanerStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;updateScanAccess();showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
+function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;
+  const allNames=appData.staff||[];
+  // Cleaner and office lists are separated by the existing staff ID prefixes.
+  // HK-/MT- names are cleaners; CS- names are office staff. Manual backup keeps everyone.
+  const cleanerNames=allNames.filter(n=>/^(HK|MT)-/i.test(n));
+  const officeNames=allNames.filter(n=>/^CS-/i.test(n));
+  const fillNames=(id,names)=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(names.includes(old))sel.value=old;};
+  fillNames('manualStaff',allNames);fillNames('officeStaff',officeNames);fillNames('cleanerStaff',cleanerNames);
+  const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&officeNames.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;updateScanAccess();showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
 function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction(false);}
 function onCleanerSelectionChange(){
   const selected=document.getElementById('cleanerStaff').value;
@@ -462,6 +482,28 @@ function closeResultModal(){
 }
 function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not identified'):(scannedStaff||'not identified');const el=document.getElementById('scanIdentity');el.className='identity-plain';el.textContent='Name: '+who;updateScanAccess();}
 function resetTransaction(clearIdentity=true){stopScanner();if(clearIdentity){scannedStaff='';pendingCleaner='';document.getElementById('cleanerStaff').value='';}scanStep='UNIT';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('cleanerConfirmModal').classList.add('hidden');document.getElementById('cleanerErrorModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready',true);}
+function requestManualAccess(event){
+  if(manualUnlocked)return;
+  event.preventDefault();
+  document.getElementById('manualPinInput').value='';
+  document.getElementById('manualPinError').textContent='';
+  document.getElementById('manualPinModal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('manualPinInput').focus(),100);
+}
+function closeManualPinModal(){document.getElementById('manualPinModal').classList.add('hidden');document.getElementById('manualPinInput').value='';}
+function verifyManualPin(){
+  const pin=document.getElementById('manualPinInput').value;
+  if(pin!=='7332'){
+    document.getElementById('manualPinError').textContent='Incorrect PIN. Please try again.';
+    document.getElementById('manualPinInput').value='';
+    document.getElementById('manualPinInput').focus();
+    return;
+  }
+  manualUnlocked=true;
+  closeManualPinModal();
+  const details=document.getElementById('manualDetails');
+  details.open=true;
+}
 function manualSend(a){const staff=document.getElementById('manualStaff').value,keyId=document.getElementById('manualUnit').value;if(!staff||!keyId){showManualResult('Please select borrower and unit.',false);return;}apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:a}).then(r=>{showManualResult(r.message,!!r.ok);loadData();}).catch(e=>showManualResult(e.message,false));}
 window.addEventListener('beforeunload',()=>{if(scanner&&scannerRunning)scanner.stop();});
 loadData();
