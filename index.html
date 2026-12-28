@@ -18,16 +18,21 @@
       <button id="borrowMode" class="action-btn active" onclick="setAction('BORROW')"><span>BORROW</span><span class="button-subtext">Pinjam</span></button>
       <button id="returnMode" class="action-btn inactive" onclick="setAction('RETURN')"><span>RETURN</span><span class="button-subtext">Pulangkan</span></button>
     </div>
+    <div id="cleanerPicker">
+      <label for="cleanerStaff">Select cleaner name</label>
+      <select id="cleanerStaff" onchange="onCleanerSelectionChange()"><option value="">Loading names…</option></select>
+      <p class="muted">Select your name. Please confirm it before scanning a unit QR.</p>
+    </div>
     <button class="mode-link" onclick="toggleOfficeMode()">Office staff mode</button>
     <div id="officePicker" class="hidden">
-      <label for="officeStaff">Select your name</label>
-      <select id="officeStaff"><option value="">Loading names…</option></select>
-      <p class="muted">Office staff can select their name here. Cleaners should scan their personal QR badge.</p>
+      <label for="officeStaff">Select office staff name</label>
+      <select id="officeStaff" onchange="updateScanAccess()"><option value="">Loading names…</option></select>
+      <p class="muted">Office staff mode is protected by a 4-digit access PIN.</p>
     </div>
   </div>
 
   <div class="card" id="scannerCard">
-    <button id="startScanBtn" onclick="startScanner()">SCAN</button>
+    <button id="startScanBtn" onclick="startScanner()" disabled>SCAN</button>
     <button id="stopScanBtn" class="secondary hidden" onclick="stopScanner()">STOP SCAN</button>
     <div id="scanPrompt" class="scan-prompt hidden" aria-live="polite"></div>
     <div id="reader" class="hidden"></div>
@@ -50,6 +55,32 @@
     </details>
   </div>
   <footer>Key Management System</footer>
+</div>
+
+<div id="cleanerConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cleanerConfirmTitle">
+  <div class="modal">
+    <div class="modal-icon">👤</div>
+    <h3 id="cleanerConfirmTitle">Confirm cleaner name</h3>
+    <div class="modal-instruction">You selected:</div>
+    <div id="cleanerConfirmName" class="modal-name"></div>
+    <div class="modal-instruction">Is this the correct name?</div>
+    <div class="actions" style="margin-top:14px">
+      <button class="secondary" onclick="confirmCleanerSelection(false)">NO</button>
+      <button onclick="confirmCleanerSelection(true)">YES</button>
+    </div>
+  </div>
+</div>
+
+<div id="officePinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="officePinTitle">
+  <div class="modal">
+    <div class="modal-icon">🔒</div>
+    <h3 id="officePinTitle">Office staff access</h3>
+    <div class="modal-instruction">Enter the 4-digit access PIN to continue.</div>
+    <input id="officePinInput" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" style="width:100%;padding:14px;border:1px solid #ccd3dc;border-radius:12px;font-size:22px;text-align:center;letter-spacing:8px;margin-top:14px" onkeydown="if(event.key==='Enter')verifyOfficePin()">
+    <div id="officePinError" class="small-note" style="color:#b42318"></div>
+    <button onclick="verifyOfficePin()">UNLOCK OFFICE MODE</button>
+    <button class="secondary" onclick="closeOfficePinModal()">CANCEL</button>
+  </div>
 </div>
 
 <div id="cleanerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -84,7 +115,7 @@
 // Replace with your deployed Apps Script Web App URL ending in /exec.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEisWBppYW5WBLPNJQx7wuSeVrOpClGgbCrFHkqMpLSF5xN95aWWsDcMuDDk8ldqm50Q/exec';
 const PRESELECTED_UNIT = new URLSearchParams(location.search).get('key') || '';
-let appData=null, selectedAction='BORROW', userMethod='CLEANER', scanner=null, scannerRunning=false, scanStep='STAFF', scannedStaff='', scanBusy=false, lastDecodedText='', lastOfficeStaff='';
+let appData=null, selectedAction='BORROW', userMethod='CLEANER', scanner=null, scannerRunning=false, scanStep='UNIT', scannedStaff='', pendingCleaner='', scanBusy=false, lastDecodedText='', lastOfficeStaff='';
 let officeMode=false;
 // Camera shutdown is deliberately independent from the Google transaction request.
 let scannerStopPromise=Promise.resolve();
@@ -199,9 +230,62 @@ function apiCall(params){return new Promise((resolve,reject)=>{
   script.src=u.toString();
   document.head.appendChild(script);
 });}
-function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
-function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction();}
-function toggleOfficeMode(){officeMode=!officeMode;userMethod=officeMode?'OFFICE':'CLEANER';document.getElementById('officePicker').classList.toggle('hidden',!officeMode);document.querySelector('.mode-link').textContent=officeMode?'Switch to cleaner scan mode':'Office staff mode';resetTransaction();}
+function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;['manualStaff','officeStaff','cleanerStaff'].forEach(id=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';appData.staff.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(appData.staff.includes(old))sel.value=old});const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&appData.staff.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;updateScanAccess();showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
+function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction(false);}
+function onCleanerSelectionChange(){
+  const selected=document.getElementById('cleanerStaff').value;
+  if(!selected){pendingCleaner='';return;}
+  pendingCleaner=selected;
+  document.getElementById('cleanerConfirmName').textContent=selected;
+  document.getElementById('cleanerConfirmModal').classList.remove('hidden');
+}
+function confirmCleanerSelection(confirmed){
+  document.getElementById('cleanerConfirmModal').classList.add('hidden');
+  if(confirmed){
+    scannedStaff=pendingCleaner;
+    document.getElementById('cleanerStaff').value=scannedStaff;
+    updateIdentity();
+    updateScanAccess();
+    showStatus('Confirmed: '+scannedStaff+'. Press SCAN to scan the Unit QR.',true);
+  }else{
+    scannedStaff='';
+    document.getElementById('cleanerStaff').value='';
+    updateIdentity();
+    showStatus('Please select your name again.',true);
+  }
+  pendingCleaner='';
+}
+function toggleOfficeMode(){
+  if(officeMode){
+    officeMode=false;userMethod='CLEANER';
+    document.getElementById('officePicker').classList.add('hidden');
+    document.getElementById('cleanerPicker').classList.remove('hidden');
+    document.querySelector('.mode-link').textContent='Office staff mode';
+    resetTransaction(true);
+    return;
+  }
+  document.getElementById('officePinInput').value='';
+  document.getElementById('officePinError').textContent='';
+  document.getElementById('officePinModal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('officePinInput').focus(),100);
+}
+function closeOfficePinModal(){document.getElementById('officePinModal').classList.add('hidden');document.getElementById('officePinInput').value='';}
+function verifyOfficePin(){
+  const pin=document.getElementById('officePinInput').value;
+  if(pin!=='7332'){
+    document.getElementById('officePinError').textContent='Incorrect PIN. Please try again.';
+    document.getElementById('officePinInput').value='';
+    document.getElementById('officePinInput').focus();
+    return;
+  }
+  closeOfficePinModal();
+  officeMode=true;userMethod='OFFICE';
+  document.getElementById('cleanerPicker').classList.add('hidden');
+  document.getElementById('officePicker').classList.remove('hidden');
+  document.querySelector('.mode-link').textContent='Switch to cleaner mode';
+  resetTransaction(true);
+}
+function updateScanAccess(){const allowed=officeMode?!!document.getElementById('officeStaff').value:!!scannedStaff;const b=document.getElementById('startScanBtn');if(b)b.disabled=!allowed;}
 function showStatus(m,ok){const e=document.getElementById('scanStatus');if(/^ready$/i.test(String(m).trim())){e.classList.add('hidden');return;}e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showManualResult(m,ok){const e=document.getElementById('manualResult');e.textContent=m;e.className='status '+(ok?'good':'bad');}
 function showUnitInfo(){const id=document.getElementById('manualUnit').value,x=appData&&appData.keys.find(k=>k.keyId===id),el=document.getElementById('unitInfo');el.textContent=x?'Total: '+x.totalCards+' | Borrowed: '+x.borrowedCards+' | Available: '+x.availableCards+(x.borrower?' | Borrowed by: '+x.borrower:''):'Select a unit to view quantities.';}
@@ -223,6 +307,7 @@ async function startScanner(){
   if(scannerRunning)return;
   if(typeof Html5Qrcode==='undefined'){showStatus('Scanner unavailable. Check internet connection.',false);return;}
   if(officeMode&&!document.getElementById('officeStaff').value){showStatus('Select your name first.',false);return;}
+  if(!officeMode&&!scannedStaff){showStatus('Please select and confirm your cleaner name first.',false);return;}
   // Avoid racing a previous camera shutdown when starting the next scan.
   const cleanupReady=await Promise.race([
     Promise.resolve(scannerStopPromise).then(()=>true),
@@ -232,7 +317,7 @@ async function startScanner(){
   const reader=document.getElementById('reader');
   const prompt=ensureScanPrompt();
   try{
-    prompt.textContent=(!officeMode&&scanStep==='STAFF')?'Cleaner QR':'Unit QR';
+    prompt.textContent='Unit QR';
     prompt.classList.remove('hidden');
     document.getElementById('scanStatus').classList.add('hidden');
     reader.classList.remove('hidden');
@@ -306,21 +391,7 @@ async function handleDecodedQr(txt){
   if(scanBusy||String(txt).trim()===lastDecodedText)return;
   lastDecodedText=String(txt).trim();
   scanBusy=true;
-  // Cleaner identification: retain the cleaner and move to unit scanning.
-  if(!officeMode&&scanStep==='STAFF'){
-    const staff=parseStaffQr(txt);
-    if(!staff||!appData||!appData.staff.includes(staff)){
-      if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}
-      document.getElementById('cleanerErrorMessage').textContent='This QR code does not match a registered cleaner. Please try again.';
-      document.getElementById('cleanerErrorModal').classList.remove('hidden');
-      scanBusy=false;lastDecodedText='';return;
-    }
-    scannedStaff=staff;scanStep='UNIT';updateIdentity();
-    if(scanner&&scannerRunning){try{scanner.pause(true);}catch(e){}}
-    document.getElementById('modalStaffName').textContent=staff;
-    document.getElementById('cleanerModal').classList.remove('hidden');
-    scanBusy=false;lastDecodedText='';return;
-  }
+  // Cleaner identity is selected and confirmed on the first screen. This scanner now reads Unit QR codes only.
   const staff=officeMode?document.getElementById('officeStaff').value:scannedStaff;
   if(!staff){
     finishUnitScan(false,'Transaction failed','Please identify the borrower first.').catch(()=>{});return;
@@ -373,19 +444,13 @@ async function handleDecodedQr(txt){
       await finishUnitScan(false,'Transaction failed',e.message||'Unable to contact the server.');
     });
 }
-function closeCleanerModal(){
-  document.getElementById('cleanerModal').classList.add('hidden');
-  // Resume the same camera session so the cleaner can immediately scan a unit.
-  if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}
-  const prompt=document.getElementById('scanPrompt');prompt.textContent='Unit QR';prompt.classList.remove('hidden');
-  showStatus('Name: '+scannedStaff,true);
-}
+function closeCleanerModal(){document.getElementById('cleanerModal').classList.add('hidden');}
 function closeCleanerErrorModal(){
   document.getElementById('cleanerErrorModal').classList.add('hidden');
   // Resume the existing live camera; keep the current step and cleaner identity.
   if(scanner&&scannerRunning){try{scanner.resume();}catch(e){}}
   scanBusy=false;lastDecodedText='';
-  const prompt=document.getElementById('scanPrompt');if(prompt){prompt.textContent=(!officeMode&&scanStep==='STAFF')?'Cleaner QR':'Unit QR';prompt.classList.remove('hidden');}
+  const prompt=document.getElementById('scanPrompt');if(prompt){prompt.textContent='Unit QR';prompt.classList.remove('hidden');}
 }
 function closeResultModal(){
   document.getElementById('resultModal').classList.add('hidden');
@@ -393,10 +458,10 @@ function closeResultModal(){
   // Camera has already been stopped. Keep cleaner identity for multiple cards.
   if(!officeMode&&scannedStaff){scanStep='UNIT';}
   updateIdentity();
-  showStatus((officeMode?'Office staff: '+(document.getElementById('officeStaff').value||'not selected'):('Cleaner: '+(scannedStaff||'not identified')))+'. Press SCAN to scan '+(officeMode||scannedStaff?'the next unit QR.':'a cleaner personal QR.'),true);
+  showStatus((officeMode?'Office staff: '+(document.getElementById('officeStaff').value||'not selected'):('Cleaner: '+(scannedStaff||'not identified')))+'. Press SCAN to scan the next Unit QR.',true);
 }
-function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not identified'):(scannedStaff||'not identified');const el=document.getElementById('scanIdentity');el.className='identity-plain';el.textContent='Name: '+who;}
-function resetTransaction(){stopScanner();scannedStaff='';scanStep='STAFF';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('cleanerErrorModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready',true);}
+function updateIdentity(){const who=officeMode?(document.getElementById('officeStaff').value||'not identified'):(scannedStaff||'not identified');const el=document.getElementById('scanIdentity');el.className='identity-plain';el.textContent='Name: '+who;updateScanAccess();}
+function resetTransaction(clearIdentity=true){stopScanner();if(clearIdentity){scannedStaff='';pendingCleaner='';document.getElementById('cleanerStaff').value='';}scanStep='UNIT';scanBusy=false;lastDecodedText='';document.getElementById('cleanerModal').classList.add('hidden');document.getElementById('cleanerConfirmModal').classList.add('hidden');document.getElementById('cleanerErrorModal').classList.add('hidden');document.getElementById('resultModal').classList.add('hidden');updateIdentity();showStatus('Ready',true);}
 function manualSend(a){const staff=document.getElementById('manualStaff').value,keyId=document.getElementById('manualUnit').value;if(!staff||!keyId){showManualResult('Please select borrower and unit.',false);return;}apiCall({action:'transaction',staff:staff,keyId:keyId,transactionAction:a}).then(r=>{showManualResult(r.message,!!r.ok);loadData();}).catch(e=>showManualResult(e.message,false));}
 window.addEventListener('beforeunload',()=>{if(scanner&&scannerRunning)scanner.stop();});
 loadData();
