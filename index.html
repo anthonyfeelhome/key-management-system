@@ -46,6 +46,10 @@
       <div class="card page-card">
         <label for="officeStaff">Select office staff name</label>
         <select id="officeStaff" onchange="updateScanAccess()"><option value="">Loading names…</option></select>
+        <div class="action-grid" style="margin-top:14px">
+          <button id="officeBorrowMode" class="action-btn active" onclick="setAction('BORROW')"><span>BORROW</span><span class="button-subtext">Pinjam</span></button>
+          <button id="officeReturnMode" class="action-btn inactive" onclick="setAction('RETURN')"><span>RETURN</span><span class="button-subtext">Pulangkan</span></button>
+        </div>
       </div>
       <div id="officeScannerSlot"></div>
     </div>
@@ -298,7 +302,21 @@ function backToMain(from){
   resetTransaction(false);
   showPage('mainPage');
 }
-function setAction(a){selectedAction=a;document.getElementById('borrowMode').className='action-btn '+(a==='BORROW'?'active':'inactive');document.getElementById('returnMode').className='action-btn '+(a==='RETURN'?'active':'inactive');resetTransaction(false);}
+function setAction(a){
+  selectedAction=a;
+  const setButton=(id,active)=>{const el=document.getElementById(id);if(el)el.className='action-btn '+(active?'active':'inactive');};
+  setButton('borrowMode',a==='BORROW');
+  setButton('returnMode',a==='RETURN');
+  setButton('officeBorrowMode',a==='BORROW');
+  setButton('officeReturnMode',a==='RETURN');
+  resetTransaction(false);
+}
+function setOfficeActionButtonState_(){
+  const b=document.getElementById('officeBorrowMode'),r=document.getElementById('officeReturnMode');
+  if(b)b.className='action-btn '+(selectedAction==='BORROW'?'active':'inactive');
+  if(r)r.className='action-btn '+(selectedAction==='RETURN'?'active':'inactive');
+}
+
 function onCleanerSelectionChange(){
   const selected=document.getElementById('cleanerStaff').value;
   if(!selected){pendingCleaner='';return;}
@@ -345,7 +363,8 @@ function verifyOfficePin(){
   scannedStaff='';pendingCleaner='';
   updateIdentity();updateScanAccess();
   showPage('officePage','officeScannerSlot');
-  showStatus('Select your office staff name, then scan the Unit QR.',true);
+  setOfficeActionButtonState_();
+  showStatus('Select your office staff name, choose Borrow or Return, then scan the Unit QR.',true);
 }
 function updateScanAccess(){const allowed=officeMode?!!document.getElementById('officeStaff').value:!!scannedStaff;const b=document.getElementById('startScanBtn');if(b)b.disabled=!allowed;}
 function showStatus(m,ok){const e=document.getElementById('scanStatus');if(/^ready$/i.test(String(m).trim())){e.classList.add('hidden');return;}e.textContent=m;e.className='status '+(ok?'good':'bad');}
