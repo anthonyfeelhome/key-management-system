@@ -263,10 +263,12 @@ function apiCall(params){return new Promise((resolve,reject)=>{
 });}
 function loadData(){apiCall({action:'data'}).then(r=>{if(!r.ok)throw new Error(r.message||'Unable to load data');appData=r.data;
   const allNames=appData.staff||[];
-  // Cleaner and office lists are separated by the existing staff ID prefixes.
-  // HK-/MT- names are cleaners; CS- names are office staff. Manual backup keeps everyone.
+  // Cleaner and office lists are separated by staff ID prefixes plus approved exceptions.
+  // HK-/MT- names are cleaners; CS- names and Xiang Ni are office staff.
+  // Manual backup keeps every staff name returned by Apps Script.
+  const officeStaffExceptions=['Xiang Ni'];
   const cleanerNames=allNames.filter(n=>/^(HK|MT)-/i.test(n));
-  const officeNames=allNames.filter(n=>/^CS-/i.test(n));
+  const officeNames=allNames.filter(n=>/^CS-/i.test(n)||officeStaffExceptions.includes(n));
   const fillNames=(id,names)=>{const sel=document.getElementById(id),old=sel.value;sel.innerHTML='<option value="">Select name</option>';names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});if(names.includes(old))sel.value=old;};
   fillNames('manualStaff',allNames);fillNames('officeStaff',officeNames);fillNames('cleanerStaff',cleanerNames);
   const us=document.getElementById('manualUnit'),oldUnit=us.value;us.innerHTML='<option value="">Select unit</option>';appData.keys.forEach(x=>{const o=document.createElement('option');o.value=x.keyId;o.textContent=(x.keyName||x.keyId)+' — Available '+x.availableCards+'/'+x.totalCards;us.appendChild(o)});const wanted=PRESELECTED_UNIT||oldUnit;if(wanted&&appData.keys.some(x=>x.keyId===wanted))us.value=wanted;us.disabled=!!(PRESELECTED_UNIT&&appData.keys.some(x=>x.keyId===PRESELECTED_UNIT));showUnitInfo();if(lastOfficeStaff&&officeNames.includes(lastOfficeStaff))document.getElementById('officeStaff').value=lastOfficeStaff;updateScanAccess();showStatus('Ready',true);}).catch(e=>showStatus('Unable to load system data: '+e.message,false));}
